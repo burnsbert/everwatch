@@ -523,6 +523,7 @@ class ThreadedDriver:
 
     def stop(self):
         self.stop_evt.set()
+        self.engine.source.close()
 
     def pump(self, now):
         pass
@@ -1082,6 +1083,9 @@ class Engine:
             codex_auth_present=probe.get('codex_auth_present', False),
             codex_usage_status=usage['codex']['status'],
             tab_colors=self._tab_colors,
+            screen_source=getattr(self.source, 'screen_source', 'unknown'),
+            screen_source_detail=getattr(
+                self.source, 'screen_source_detail', ''),
             quota_config=probe.get('quota_config'),
             ultrawatch_path=probe.get('ultrawatch_path'),
             ultrawatch_imported=(

@@ -191,7 +191,13 @@ iTerm2.
    `iterm2` package into it — nothing is installed system-wide. iTerm2
    shows a one-time "allow connection" dialog the first time it connects.
 
-Without either step, Everwatch works exactly the same — no error, no tab
+The same setup also makes Everwatch much lighter on iTerm2: with the API on,
+screens are read over one local connection (visible lines only) instead of
+through AppleScript, which returns every session's full scrollback and can
+make typing in iTerm2 lag. Diagnostics → **Screen reads** shows which one
+is in use.
+
+Without either step, Everwatch works — no error, no tab
 color dots, and the project-color keys (`1`–`5`, `0`) just don't do
 anything.
 

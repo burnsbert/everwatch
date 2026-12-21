@@ -74,6 +74,10 @@ async def _async_fetch(connection):
     return colors
 
 
+# Public names for the shared-connection path (itermapi.ApiClient).
+async_fetch_colors = _async_fetch
+
+
 def _run_connected(main):
     """Runs `main(connection)` to completion over a fresh iTerm2 API
     connection, then explicitly closes the asyncio event loop.
@@ -158,6 +162,10 @@ async def _async_set_color(connection, uid, color_name):
                 await session.async_inject(data)
                 return True
     return False
+
+
+def async_set_color(connection, uid, color_name):
+    return _async_set_color(connection, uid, color_name)
 
 
 def set_session_color(uid, color_name):

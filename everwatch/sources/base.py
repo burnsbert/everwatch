@@ -64,6 +64,9 @@ class DataSource:
 
     mode = 'real'
 
+    def close(self):
+        """Release long-lived resources (RealSource's API connection)."""
+
     def fetch_snapshot(self, at=0.0):        # -> ItermSnapshot
         raise NotImplementedError
 

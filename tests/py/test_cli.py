@@ -585,10 +585,10 @@ class TestDoctorCommand(unittest.TestCase):
                             for line in lines))
         self.assertIn('-> Enable tab colors', text)
 
-    def test_json_flag_is_valid_json_with_thirteen_checks(self):
+    def test_json_flag_is_valid_json_with_fourteen_checks(self):
         code, text = self._run(['permission_denied', '--json'])
         result = json.loads(text)
-        self.assertEqual(len(result['checks']), 13)
+        self.assertEqual(len(result['checks']), 14)
         self.assertEqual(code, 1)
 
     def test_rejects_unknown_preset(self):
@@ -706,7 +706,7 @@ class TestDoctorAndStateRealPass(unittest.TestCase):
             code = cli.main(['doctor', '--json'], stdin=io.StringIO(),
                             stdout=out)
         result = json.loads(out.getvalue())
-        self.assertEqual(len(result['checks']), 13)
+        self.assertEqual(len(result['checks']), 14)
         automation = next(c for c in result['checks']
                           if c['id'] == 'automation')
         # FakeSource's default fetch_snapshot() succeeds, so a real pass
@@ -757,7 +757,7 @@ class TestDoctorAndStateWaitWiring(unittest.TestCase):
     def test_doctor_waits_after_starting_and_prints_checking_to_stderr(self):
         _code, out, err = self._run_with_mocked_wait(['doctor', '--json'])
         self.assertIn('Checking', err)
-        self.assertEqual(len(json.loads(out)['checks']), 13)
+        self.assertEqual(len(json.loads(out)['checks']), 14)
 
     def test_state_waits_after_starting_and_prints_checking_to_stderr(self):
         code, out, err = self._run_with_mocked_wait(['state'])

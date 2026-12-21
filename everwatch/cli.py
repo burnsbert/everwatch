@@ -429,7 +429,7 @@ def doctor_table(result):
 
 
 def cmd_doctor(args, stdin, stdout):
-    """Prints the same 13 checks as onboarding/Settings → Diagnostics
+    """Prints the same 14 checks as onboarding/Settings → Diagnostics
     (docs/DESIGN.md §4.2) as a terminal table, `--json` for machine
     consumption. Exit code 1 if any check is `error`, else 0.
 

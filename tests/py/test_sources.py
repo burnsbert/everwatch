@@ -115,16 +115,15 @@ class TestRealSource(unittest.TestCase):
         self.assertIs(RealSource()._run, iterm.run_osascript)
 
     def test_agents_colors_usage_delegate(self):
-        src = RealSource(run=mock.Mock())
+        # colors go through the shared API client, not a fresh connection
+        api = mock.Mock()
+        api.run.side_effect = [{'U': 'red'}, True]
+        src = RealSource(run=mock.Mock(), api=api)
         with mock.patch('everwatch.sources.real.agents.get_agent_ttys',
                         return_value={'/dev/a': {'claude'}}) as a, \
                 mock.patch('everwatch.sources.real.agents.'
                            'fill_missing_tty_cwds',
                            return_value={'/dev/a': '/p'}) as f, \
-                mock.patch('everwatch.sources.real.itermcolor.fetch_colors',
-                           return_value={'U': 'red'}), \
-                mock.patch('everwatch.sources.real.itermcolor.'
-                           'set_session_color', return_value=True) as sc, \
                 mock.patch('everwatch.sources.real.usage_claude.fetch_usage',
                            return_value=({'x': 1}, None)), \
                 mock.patch('everwatch.sources.real.usage_codex.'
@@ -137,7 +136,7 @@ class TestRealSource(unittest.TestCase):
             self.assertEqual(src.usage_codex(), (None, 30))
         a.assert_called_once_with()
         f.assert_called_once_with(['/dev/a'])
-        sc.assert_called_once_with('U', 'blue')
+        self.assertEqual(api.run.call_count, 2)
 
     def test_open_url_and_launch_use_open(self):
         popen = mock.Mock()
