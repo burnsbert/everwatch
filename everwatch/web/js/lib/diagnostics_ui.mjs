@@ -3,7 +3,7 @@
 // testable with plain objects so the merge logic has unit coverage
 // independent of the view code.
 //
-// The backend (`everwatch/diagnostics.py`) reports 13 checks, but two of
+// The backend (`everwatch/diagnostics.py`) reports 14 checks, but two of
 // them — `notifications` and `hotkeys` — are permanently `status:"unknown"`
 // because only the Swift shell can see the real OS state (shell/README.md's
 // `nativeStatus`, shell → web only). `automation` is different: the

@@ -313,13 +313,13 @@ class TestEndpoints(unittest.TestCase):
     def test_get_diagnostics(self):
         status, _h, body = self.fx.request('GET', '/api/diagnostics')
         self.assertEqual(status, 200)
-        self.assertEqual(len(body['checks']), 13)
+        self.assertEqual(len(body['checks']), 14)
 
     def test_diagnostics_recheck(self):
         status, _h, body = self.fx.request(
             'POST', '/api/diagnostics/recheck', body={})
         self.assertEqual(status, 200)
-        self.assertEqual(len(body['checks']), 13)
+        self.assertEqual(len(body['checks']), 14)
 
     def test_diagnostics_sse_event_on_first_request(self):
         sub = self.fx.engine.subscribe(initial=None)

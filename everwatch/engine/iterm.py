@@ -10,9 +10,13 @@ Protocol notes:
 - AppleScript `&` on a non-text left operand builds a *list*, so every
   numeric field is coerced with `as text` before concatenation.
 - Collection queries (`text of sessions of tabs of windows`) cost one
-  Apple Event per property regardless of session count (~200ms for a full
-  snapshot including all screen text), versus one event per property per
-  session for `tell`-style loops.
+  Apple Event per property regardless of session count, versus one event
+  per property per session for `tell`-style loops. But `text` returns the
+  full scrollback, not just the visible screen: with long-lived sessions a
+  snapshot is megabytes and ~1 s of iTerm2 main-thread time every poll,
+  which stalls typing. Screen reads therefore prefer the Python API
+  (itermapi.py, visible lines only); SNAPSHOT_SCRIPT is the fallback and
+  LAYOUT_SCRIPT is the text-free half of the API path.
 - Scripts are passed to `osascript -` via stdin; parameters travel through
   `on run argv` — user-influenced strings are never interpolated into
   AppleScript source.
@@ -60,6 +64,38 @@ repeat with wi from 1 to (count of ids)
                 ((item si of (item ti of (item wi of procs))) as text) & US & ¬
                 (item si of (item ti of (item wi of names))) & US & ¬
                 (item si of (item ti of (item wi of texts)))
+        end repeat
+    end repeat
+end repeat
+set AppleScript's text item delimiters to RS
+return recs as text
+'''
+
+# SNAPSHOT_SCRIPT without the screen text (empty last field), so
+# parse_snapshot reads it unchanged; itermapi supplies the text.
+LAYOUT_SCRIPT = '''
+set US to (ASCII character 31)
+set RS to (ASCII character 30)
+if application "iTerm2" is not running then return "__NOT_RUNNING__"
+tell application "iTerm2"
+    set winIds to id of windows
+    set ids to unique id of sessions of tabs of windows
+    set ttys to tty of sessions of tabs of windows
+    set procs to is processing of sessions of tabs of windows
+    set names to name of sessions of tabs of windows
+end tell
+set recs to {}
+repeat with wi from 1 to (count of ids)
+    set wTabs to item wi of ids
+    repeat with ti from 1 to (count of wTabs)
+        set tSess to item ti of wTabs
+        repeat with si from 1 to (count of tSess)
+            set end of recs to ((item wi of winIds) as text) & US & ¬
+                (ti as text) & US & (si as text) & US & ¬
+                (item si of tSess) & US & ¬
+                (item si of (item ti of (item wi of ttys))) & US & ¬
+                ((item si of (item ti of (item wi of procs))) as text) & US & ¬
+                (item si of (item ti of (item wi of names))) & US
         end repeat
     end repeat
 end repeat
@@ -263,6 +299,11 @@ def parse_paths(raw, at=0.0):
 
 def fetch_snapshot(at=0.0, run=run_osascript):
     return parse_snapshot(run(SNAPSHOT_SCRIPT), at=at)
+
+
+def fetch_layout(at=0.0, run=run_osascript):
+    """Snapshot without screen text (every `text` is '')."""
+    return parse_snapshot(run(LAYOUT_SCRIPT), at=at)
 
 
 def fetch_paths(at=0.0, run=run_osascript):

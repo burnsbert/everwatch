@@ -245,6 +245,26 @@ def check_tab_colors(capability):
                  'Not checked yet.', install_action)
 
 
+def check_screen_reads(source, detail=''):
+    """How Everwatch reads terminal screens. The AppleScript fallback
+    returns every session's full scrollback, which can stall typing in
+    iTerm2; the Python API reads only the visible lines."""
+    if source == 'api':
+        return _check('screen_reads', 'Screen reads', STATUS_OK,
+                      "Reading screens through iTerm2's Python API.")
+    if source == 'applescript':
+        why = f' ({detail})' if detail else ''
+        return _check(
+            'screen_reads', 'Screen reads', STATUS_WARN,
+            'Reading screens with AppleScript, which can make iTerm2 '
+            'lag when sessions have long scrollback' + why + '. Install '
+            "the `iterm2` package and enable iTerm2 → Settings → General "
+            '→ Magic → "Enable Python API", then check again.',
+            _endpoint('Check again', 'POST', '/api/diagnostics/recheck'))
+    return _check('screen_reads', 'Screen reads', STATUS_INFO,
+                  'Not checked yet.')
+
+
 def check_notifications(shell):
     """The backend has no channel from the shell (shell/README.md's
     `nativeStatus` goes shell -> web only), so this is always
@@ -294,7 +314,7 @@ def check_ultrawatch_import(path, already_imported):
 CHECK_ORDER = (
     'python_version', 'iterm_installed', 'iterm_running', 'automation',
     'shell_integration', 'agents_detected', 'claude_usage', 'codex_usage',
-    'tab_colors', 'notifications', 'hotkeys', 'quota_email',
+    'tab_colors', 'screen_reads', 'notifications', 'hotkeys', 'quota_email',
     'ultrawatch_import',
 )
 
@@ -319,6 +339,8 @@ class DiagnosticsInputs:
     codex_usage_status: str = 'inactive'
     codex_http_status: int = None
     tab_colors: str = 'unknown'
+    screen_source: str = 'unknown'   # 'api' | 'applescript'
+    screen_source_detail: str = ''
     quota_config: dict = None
     ultrawatch_path: str = None
     ultrawatch_imported: bool = False
@@ -345,6 +367,7 @@ def build_diagnostics(inputs, now=0.0):
                           inputs.codex_usage_status,
                           inputs.codex_http_status),
         _tab_colors_check(inputs),
+        check_screen_reads(inputs.screen_source, inputs.screen_source_detail),
         check_notifications(inputs.shell),
         check_hotkeys(inputs.shell),
         check_quota_email(inputs.quota_config),
@@ -482,7 +505,7 @@ DEMO_PRESETS = {
         iterm_installed=True, iterm_status=base.STATUS_OK, shell=True,
         claude_token_present=True, claude_usage_status='ok',
         codex_auth_present=True, codex_usage_status='ok',
-        tab_colors='available',
+        tab_colors='available', screen_source='api',
         quota_config={'enabled': True, 'threshold_percent': 90}),
     'first_run': dict(
         iterm_installed=True, iterm_status=base.STATUS_CONNECTING,
@@ -499,7 +522,7 @@ DEMO_PRESETS = {
         tab_colors='not_installed'),
     'no_python_api': dict(
         iterm_installed=True, iterm_status=base.STATUS_OK, shell=True,
-        tab_colors='api_disabled'),
+        tab_colors='api_disabled', screen_source='applescript'),
     'no_iterm': dict(iterm_installed=False,
                      iterm_status=base.STATUS_NOT_RUNNING, shell=True),
 }

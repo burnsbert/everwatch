@@ -50,10 +50,10 @@ class TestDiagnosticsCommand(unittest.TestCase):
         self.assertEqual(diag_events(fx.drain(sub)), [])
         self.assertIsNone(fx.engine._diagnostics)
 
-    def test_get_returns_thirteen_checks_and_activates(self):
+    def test_get_returns_fourteen_checks_and_activates(self):
         fx = EngineFixture(self, diag_probes=D.FakeProbes())
         result = fx.engine.call('diagnostics')
-        self.assertEqual(len(result['checks']), 13)
+        self.assertEqual(len(result['checks']), 14)
         self.assertTrue(fx.engine._diag_active)
 
     def test_get_emits_one_diagnostics_event_on_first_activation(self):
@@ -71,7 +71,7 @@ class TestDiagnosticsCommand(unittest.TestCase):
         fx.engine.call('diagnostics')
         events = diag_events(fx.drain(sub))
         self.assertEqual(len(events), 1)
-        self.assertEqual(len(events[0].data['checks']), 13)
+        self.assertEqual(len(events[0].data['checks']), 14)
 
     def test_get_again_with_unchanged_state_does_not_re_emit(self):
         fx = EngineFixture(self, diag_probes=D.FakeProbes())

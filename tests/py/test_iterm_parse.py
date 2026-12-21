@@ -92,3 +92,21 @@ class TestParsePaths(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestLayout(unittest.TestCase):
+    def test_layout_records_parse_with_empty_text(self):  # parity: P-01
+        raw = US.join(['104', '2', '1', 'UID-1', '/dev/ttys001', 'true',
+                       'zsh', ''])
+        snap = iterm.fetch_layout(at=5.0, run=lambda script: raw)
+        s = snap.sessions[0]
+        self.assertEqual((s.window_id, s.tab_index, s.uid, s.text),
+                         (104, 2, 'UID-1', ''))
+        self.assertTrue(s.is_processing)
+
+    def test_layout_script_never_reads_text(self):  # parity: P-01
+        self.assertNotIn('text of', iterm.LAYOUT_SCRIPT)
+
+    def test_layout_not_running(self):  # parity: P-01
+        with self.assertRaises(iterm.ItermNotRunning):
+            iterm.fetch_layout(run=lambda s: iterm.NOT_RUNNING_SENTINEL)

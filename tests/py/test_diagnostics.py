@@ -1,4 +1,4 @@
-"""diagnostics.py: the 13 onboarding/diagnostics checks, `Probes` /
+"""diagnostics.py: the 14 onboarding/diagnostics checks, `Probes` /
 `FakeProbes`, and the demo presets (docs/DESIGN.md §4.2, §7 WP7 row)."""
 import os
 import tempfile
@@ -236,11 +236,11 @@ class TestUltrawatchImport(unittest.TestCase):
 
 
 class TestBuildDiagnostics(unittest.TestCase):
-    def test_all_thirteen_checks_present_in_order(self):
+    def test_all_fourteen_checks_present_in_order(self):
         result = D.build_diagnostics(D.DiagnosticsInputs(), now=123.0)
         self.assertEqual(_ids(result), list(D.CHECK_ORDER))
         self.assertEqual(result['generated_at'], 123.0)
-        self.assertEqual(len(result['checks']), 13)
+        self.assertEqual(len(result['checks']), 14)
 
     def test_install_progress_overrides_tab_colors_check(self):
         inputs = D.DiagnosticsInputs(tab_colors='available',
@@ -272,7 +272,7 @@ class TestSummary(unittest.TestCase):
     def test_counts_by_status(self):
         result = D.build_diagnostics(D.DiagnosticsInputs())
         counts = D.summary(result)
-        self.assertEqual(sum(counts.values()), 13)
+        self.assertEqual(sum(counts.values()), 14)
         self.assertGreaterEqual(counts[D.STATUS_INFO], 1)
 
 
@@ -377,7 +377,7 @@ class TestDemoPresets(unittest.TestCase):
             inputs = D.DiagnosticsInputs()
             D.apply_preset(inputs, name)
             result = D.build_diagnostics(inputs)
-            self.assertEqual(len(result['checks']), 13)
+            self.assertEqual(len(result['checks']), 14)
 
     def test_all_ok_preset_has_no_errors(self):
         inputs = D.DiagnosticsInputs()
@@ -394,3 +394,18 @@ class TestDemoPresets(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestScreenReadsCheck(unittest.TestCase):
+    def test_api_is_ok(self):  # parity: P-60
+        self.assertEqual(D.check_screen_reads('api')['status'], D.STATUS_OK)
+
+    def test_applescript_warns_with_reason_and_recheck(self):  # parity: P-60
+        c = D.check_screen_reads('applescript', 'refused')
+        self.assertEqual(c['status'], D.STATUS_WARN)
+        self.assertIn('refused', c['detail'])
+        self.assertEqual(c['action']['path'], '/api/diagnostics/recheck')
+
+    def test_unknown_is_info(self):  # parity: P-60
+        self.assertEqual(D.check_screen_reads('unknown')['status'],
+                         D.STATUS_INFO)
