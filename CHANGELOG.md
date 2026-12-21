@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Typing in iTerm2 no longer lags while Everwatch runs. Screens are read
+  through iTerm2's Python API (visible lines only, one shared connection)
+  when it is enabled, instead of AppleScript, which returned every
+  session's full scrollback. On one Mac with 17 sessions the snapshot
+  payload dropped from 8.1 M to 30 k characters. AppleScript is still the
+  fallback, and Diagnostics has a new **Screen reads** check.
+
+### Changed
+
+- With the Python API on, previews and screen search see the visible
+  screen only, not scrollback.
+
 ## [0.2.7] — 2026-09-28
 
 ### Added

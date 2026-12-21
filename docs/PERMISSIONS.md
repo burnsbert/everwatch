@@ -99,6 +99,15 @@ its own window is frontmost, so you won't be notified about something
 you're already looking at. Clicking a notification focuses that exact
 iTerm2 session.
 
+## Python API for screen reads (recommended)
+
+With the Python API on, Everwatch reads each session's visible lines over
+one local connection instead of asking iTerm2 for every session's full
+scrollback through AppleScript. AppleScript reads can stall typing in
+iTerm2 when sessions hold thousands of lines. Setup is the same as for tab
+colors below; Diagnostics → **Screen reads** shows which path is active.
+Without the API Everwatch still works, through AppleScript.
+
 ## Tab colors (optional)
 
 Tab colors need iTerm2's separate Python API, which is off by default and
